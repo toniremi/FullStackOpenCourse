@@ -7,7 +7,7 @@ if (process.argv.length < 3) {
 
 const password = process.argv[2]
 
-const url = `mongodb+srv://antoniremeseiro_db_user:${password}@cluster0.j1rvvzg.mongodb.net/noteApp?retryWrites=true&w=majority&appName=Cluster0`
+const url = `mongodb+srv://antoniremeseiro_db_user:${password}@cluster0.j1rvvzg.mongodb.net/testNoteApp?retryWrites=true&w=majority&appName=Cluster0`
 
 mongoose.set('strictQuery', false)
 
@@ -31,7 +31,7 @@ Note.find({}).then((result) => {
 
 // Create a new note
 const note = new Note({
-  content: 'HTML is easy',
+  content: 'Make sure backend is working and adding notes',
   important: true,
 })
 
