@@ -73,6 +73,40 @@ test('blog without likes property defaults to 0', async () => {
   assert.strictEqual(addedBlog.likes, 0)
 })
 
+test('blog without title is not added', async () => {
+  const missingTitleBlog = {
+    author: 'Antoni Remeseiro',
+    url: 'http://test.com',
+    likes: 5
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(missingTitleBlog)
+    .expect(400)
+
+  const blogsAtEnd = await helper.blogsInDb()
+
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
+})
+
+test('blog without url is not added', async () => {
+  const missingUrlBlog = {
+    title: 'Test Blog without url',
+    author: 'Antoni Remeseiro',
+    likes: 5
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(missingUrlBlog)
+    .expect(400)
+
+  const blogsAtEnd = await helper.blogsInDb()
+
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
