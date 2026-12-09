@@ -56,6 +56,23 @@ test('a valid blog can be added ', async () => {
   assert(contents.includes('Test Blog being added'))
 })
 
+test('blog without likes property defaults to 0', async () => {
+  const newBlog = {
+    title: 'Test Blog without likes',
+    url: 'http://test.com',
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(201)
+    .expect('Content-Type', /application\/json/)
+
+  const blogsAtEnd = await helper.blogsInDb()
+  const addedBlog = blogsAtEnd.find(b => b.title === 'Test Blog without likes')
+  assert.strictEqual(addedBlog.likes, 0)
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
