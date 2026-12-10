@@ -1,0 +1,3 @@
+### Delete  a Blog (Local)
+DELETE http://localhost:3003/api/blogs/{id}
+content-type: application/json
