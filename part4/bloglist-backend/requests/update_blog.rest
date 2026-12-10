@@ -1,0 +1,10 @@
+### Update Blog Post (Local)
+PUT http://localhost:3003/api/blogs/{id}
+content-type: application/json
+
+{
+    "title": "Testing Blog Post",
+    "author": "Antoni Remeseiro",
+    "url": "https://example.es/my-first-blog-post",
+    "likes": 5
+}
