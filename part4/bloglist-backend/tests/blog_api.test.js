@@ -123,6 +123,33 @@ test('a blog can be deleted', async () => {
   assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length - 1)
 })
 
+test('a blog can be updated', async () => {
+  const blogsAtStart = await helper.blogsInDb()
+  const blogToUpdate = blogsAtStart[0]
+
+  const newLikes = blogToUpdate.likes + 1;
+  const updatedBlogData = {
+    title: blogToUpdate.title,
+    author: blogToUpdate.author,
+    url: blogToUpdate.url,
+    likes: newLikes // Increment likes by 1
+  }
+
+  await api
+    .put(`/api/blogs/${blogToUpdate.id}`)
+    .send(updatedBlogData)
+    .expect(200)
+    .expect('Content-Type', /application\/json/)
+
+  const blogsAtEnd = await helper.blogsInDb()
+  const updatedBlog = blogsAtEnd.find(b => b.id === blogToUpdate.id)
+
+  assert.strictEqual(updatedBlog.title, blogToUpdate.title)
+  assert.strictEqual(updatedBlog.author, blogToUpdate.author)
+  assert.strictEqual(updatedBlog.url, blogToUpdate.url)
+  assert.strictEqual(updatedBlog.likes, newLikes)
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
