@@ -4,5 +4,6 @@ content-type: application/json
 
 {
     "content": "Make sure backend is working and adding notes",
-    "important": false
+    "important": false,
+    "userId": "6b1c1a34ac5783a58ce3441f"
 }
