@@ -14,6 +14,13 @@ describe('when there is initially some notes saved', () => {
   beforeEach(async () => {
     await Note.deleteMany({})
     await Note.insertMany(helper.initialNotes)
+
+    // Ensure that the user "notetester" exists in the database for note creation
+    const existingUser = await User.findOne({ username: 'notetester' })
+    if (!existingUser) {
+      const passwordHash = await bcrypt.hash('sekret', 10)
+      await new User({ username: 'notetester', passwordHash }).save()
+    }
   })
 
   test('notes are returned as json', async () => {
@@ -64,15 +71,14 @@ describe('when there is initially some notes saved', () => {
 
   describe('addition of a new note', () => {
     test('succeeds with valid data', async () => {
-      // get userId of the first user in the database to associate with the new note
-      const usersAtStart = await helper.usersInDb()
-      const userId = usersAtStart[0].id
+      // get our test user from the database
+      const testUser = await User.findOne({ username: 'notetester' })
 
       // create a valid new note with user id
       const newNote = {
         content: 'async/await simplifies making async calls',
         important: true,
-        userId: userId
+        userId: testUser.id
       }
 
       await api
