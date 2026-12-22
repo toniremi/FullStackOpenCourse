@@ -1,9 +1,9 @@
 ### Add Note (Local)
 POST http://localhost:3001/api/notes
 content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFudG9uaSIsImlkIjoiNmIyYTNkOTQwMDMwNDYzMGE4YWVlYzMyIiwiaWF0IjoxNzk3OTMxNzQ2fQ.n8HCtNjx3_iCviT1N5I4qlP4oRJ1WsmTcY6XAjAU1J8
 
 {
-    "content": "Make sure backend is working and adding notes",
-    "important": false,
-    "userId": "6b1c1a34ac5783a58ce3441f"
+    "content": "Add new note using token based authentication",
+    "important": false
 }
