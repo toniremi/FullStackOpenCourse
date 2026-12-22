@@ -70,19 +70,30 @@ describe('when there is initially some notes saved', () => {
   })
 
   describe('addition of a new note', () => {
+    // Variable to hold the token for authenticated requests
+    let token = null
+
+    beforeEach(async () => {
+      // login to get a valid token
+      const loginResponse = await api
+        .post('/api/login')
+        .send({ username: 'notetester', password: 'sekret' })
+
+      // extract the token from the login response
+      token = loginResponse.body.token
+    })
+
     test('succeeds with valid data', async () => {
-      // get our test user from the database
-      const testUser = await User.findOne({ username: 'notetester' })
 
       // create a valid new note with user id
       const newNote = {
         content: 'async/await simplifies making async calls',
-        important: true,
-        userId: testUser.id
+        important: true
       }
 
       await api
         .post('/api/notes')
+        .set('Authorization', `Bearer ${token}`)
         .send(newNote)
         .expect(201)
         .expect('Content-Type', /application\/json/)
@@ -97,7 +108,11 @@ describe('when there is initially some notes saved', () => {
     test('fails with status code 400 if data invalid', async () => {
       const newNote = { important: true }
 
-      await api.post('/api/notes').send(newNote).expect(400)
+      await api
+        .post('/api/notes')
+        .set('Authorization', `Bearer ${token}`)
+        .send(newNote)
+        .expect(400)
 
       const notesAtEnd = await helper.notesInDb()
 
