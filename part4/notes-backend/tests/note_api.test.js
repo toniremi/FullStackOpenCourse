@@ -118,6 +118,20 @@ describe('when there is initially some notes saved', () => {
 
       assert.strictEqual(notesAtEnd.length, helper.initialNotes.length)
     })
+
+    test('fails with status code 401 if token invalid', async () => {
+      // add a valid note but without a valid token
+      const newNote = {
+        content: 'This note should not be added',
+        important: false
+      }
+
+      await api.post('/api/notes').set('Authorization', 'Bearer invalid_token').send(newNote).expect(401)
+
+      const notesAtEnd = await helper.notesInDb()
+
+      assert.strictEqual(notesAtEnd.length, helper.initialNotes.length)
+    })
   })
 
   describe('deletion of a note', () => {
