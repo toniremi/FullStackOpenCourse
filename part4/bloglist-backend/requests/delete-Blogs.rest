@@ -1,3 +1,12 @@
-### Delete  a Blog (Local)
-DELETE http://localhost:3003/api/blogs/{id}
+### Delete  a Blog (Local) With Valid Token
+DELETE http://localhost:3003/api/blogs/6b352733c3b6f517738c5504
 content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFudG9uaSIsImlkIjoiNmIzMzhmZWMyMGNjNjNkNmYyYmY2MzVkIiwiaWF0IjoxNzk4NjQ1NTM2fQ.QR6s0gpK6dibeykYcFFlCkcFJXfWuHc7KBwbVbkYBBE
+
+
+
+
+### Delete a Blog (Local) With Invalid Token
+DELETE http://localhost:3003/api/blogs/6b352733c3b6f517738c5504
+content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6IlNlY29uZFVzZXIiLCJpZCI6IjZiMzUyYzZlMWYyNTAzNGM2YmIwOTVlYyIsImlhdCI6MTc5ODY0NjkyMH0.h-vl4mZXyAvMiI5wu5u0kKnkXwF-mkKZNqPwVfTOzcQ
