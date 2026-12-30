@@ -41,7 +41,32 @@ blogsRouter.post('/', async (request, response) => {
 })
 
 blogsRouter.delete('/:id', async (request, response) => {
-  await Blog.findByIdAndDelete(request.params.id)
+
+  // verify the token and get the user id from it
+  const decodedToken = jwt.verify(request.token, process.env.SECRET)
+  if (!decodedToken.id) {
+    return response.status(401).json({ error: 'token invalid' })
+  }
+
+  // search user by token id instead of username
+  const user = await User.findById(decodedToken.id)
+
+  // make sure we do have 1 user at least
+  if (!user) {
+    return response.status(400).json({ error: 'userId missing or not valid' })
+  }
+
+  // get the blog we want to delete
+  const blogToDelete = await Blog.findById(request.params.id)
+
+  // now check if the user id of the blog matches the user id from the token
+  if (blogToDelete.user.toString() !== user._id.toString()) {
+    return response.status(401).json({ error: 'unauthorized to delete this blog' })
+  }
+  
+  // if the user is authorized, delete the blog
+  await blogToDelete.deleteOne();
+
   response.status(204).end()
 })
 
