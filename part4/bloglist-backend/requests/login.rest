@@ -6,3 +6,12 @@ content-type: application/json
     "username": "antoni",
     "password": "newPassword"
 }
+
+### Login (Local) Second User
+POST http://localhost:3003/api/login
+content-type: application/json
+
+{
+    "username": "SecondUser",
+    "password": "password"
+}
