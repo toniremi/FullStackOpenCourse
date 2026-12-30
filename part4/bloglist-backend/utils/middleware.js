@@ -1,20 +1,22 @@
 const logger = require('./logger')
+const jwt = require('jsonwebtoken')
+const User = require('../models/user')
 
 const unknownEndpoint = (request, response) => {
-  response.status(404).send({ error: 'unknown endpoint' })
+  response.status(404).send({error: 'unknown endpoint'})
 }
 
 const errorHandler = (error, request, response, next) => {
   logger.error(error.message)
 
-  if (error.name === 'CastError') {
-    return response.status(400).send({ error: 'malformatted id' })
-  } else if (error.name === 'ValidationError') {
-    return response.status(400).json({ error: error.message })
-  } else if (error.name === 'MongoServerError' && error.message.includes('E11000 duplicate key error')) {
-    return response.status(400).json({ error: 'expected `username` to be unique' })
-  } else if (error.name ===  'JsonWebTokenError') {
-    return response.status(401).json({ error: 'token invalid' })
+  if(error.name === 'CastError') {
+    return response.status(400).send({error: 'malformatted id'})
+  } else if(error.name === 'ValidationError') {
+    return response.status(400).json({error: error.message})
+  } else if(error.name === 'MongoServerError' && error.message.includes('E11000 duplicate key error')) {
+    return response.status(400).json({error: 'expected `username` to be unique'})
+  } else if(error.name === 'JsonWebTokenError') {
+    return response.status(401).json({error: 'token invalid'})
   }
 
   next(error)
@@ -23,7 +25,7 @@ const errorHandler = (error, request, response, next) => {
 const tokenExtractor = (request, response, next) => {
   // code that extracts the token
   const authorization = request.get('authorization')
-  if (authorization && authorization.startsWith('Bearer ')) {
+  if(authorization && authorization.startsWith('Bearer ')) {
     // extract the token from the authorization header
     const token = authorization.replace('Bearer ', '')
     // attach the token to the request object for later use
@@ -32,8 +34,26 @@ const tokenExtractor = (request, response, next) => {
   next()
 }
 
+const userExtractor = async (request, response, next) => {
+  // code that extracts the user from the token
+  const token = request.token
+  if(token) {
+    const decodedToken = jwt.verify(request.token, process.env.SECRET)
+    if(!decodedToken.id) {
+      return response.status(401).json({error: 'token invalid'})
+    }
+
+    // search user by token id instead of username
+    const user = await User.findById(decodedToken.id)
+    // attach the user to the request object for later use
+    request.user = user
+  }
+  next()
+}
+
 module.exports = {
-    unknownEndpoint,
-    errorHandler,
-    tokenExtractor
+  unknownEndpoint,
+  errorHandler,
+  tokenExtractor,
+  userExtractor
 }
