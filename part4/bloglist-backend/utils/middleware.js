@@ -20,7 +20,20 @@ const errorHandler = (error, request, response, next) => {
   next(error)
 }
 
+const tokenExtractor = (request, response, next) => {
+  // code that extracts the token
+  const authorization = request.get('authorization')
+  if (authorization && authorization.startsWith('Bearer ')) {
+    // extract the token from the authorization header
+    const token = authorization.replace('Bearer ', '')
+    // attach the token to the request object for later use
+    request.token = token
+  }
+  next()
+}
+
 module.exports = {
     unknownEndpoint,
-    errorHandler
+    errorHandler,
+    tokenExtractor
 }
