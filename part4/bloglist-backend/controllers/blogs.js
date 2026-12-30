@@ -10,14 +10,8 @@ blogsRouter.get('/', async (request, response) => {
 
 blogsRouter.post('/', async (request, response) => {
 
-  // verify the token and get the user id from it
-  const decodedToken = jwt.verify(request.token, process.env.SECRET)
-  if (!decodedToken.id) {
-    return response.status(401).json({ error: 'token invalid' })
-  }
-
   // search user by token id instead of username
-  const user = await User.findById(decodedToken.id)
+  const user = request.user
 
   // make sure we do have 1 user at least
   if (!user) {
@@ -42,14 +36,8 @@ blogsRouter.post('/', async (request, response) => {
 
 blogsRouter.delete('/:id', async (request, response) => {
 
-  // verify the token and get the user id from it
-  const decodedToken = jwt.verify(request.token, process.env.SECRET)
-  if (!decodedToken.id) {
-    return response.status(401).json({ error: 'token invalid' })
-  }
-
   // search user by token id instead of username
-  const user = await User.findById(decodedToken.id)
+  const user = request.user
 
   // make sure we do have 1 user at least
   if (!user) {
