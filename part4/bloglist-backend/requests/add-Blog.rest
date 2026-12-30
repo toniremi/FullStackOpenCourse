@@ -1,9 +1,10 @@
 ### Add Blog Post (Local)
 POST http://localhost:3003/api/blogs
 content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFudG9uaSIsImlkIjoiNmIzMzhmZWMyMGNjNjNkNmYyYmY2MzVkIiwiaWF0IjoxNzk4NjQ1NTM2fQ.QR6s0gpK6dibeykYcFFlCkcFJXfWuHc7KBwbVbkYBBE
 
 {
-    "title": "Testing Blog Post",
+    "title": "Testing Blog Post using token",
     "author": "Antoni Remeseiro",
     "url": "https://example.es/my-first-blog-post",
     "likes": 0
