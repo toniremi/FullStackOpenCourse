@@ -15,6 +15,13 @@ describe('when there is initially some blogs saved', () => {
   beforeEach(async () => {
     await Blog.deleteMany({})
     await Blog.insertMany(helper.initialBlogs)
+
+    // Ensure that the user "blogtester" exists in the database for note creation
+    const existingUser = await User.findOne({ username: 'blogtester' })
+    if (!existingUser) {
+      const passwordHash = await bcrypt.hash('password', 10)
+      await new User({ username: 'blogtester', passwordHash }).save()
+    }
   })
 
 
@@ -40,7 +47,21 @@ describe('when there is initially some blogs saved', () => {
   })
 
   describe('adding new blogs', () => {
+    // Variable to hold the token for authenticated requests
+    let token = null
+
+    beforeEach(async () => {
+      // login to get a valid token
+      const loginResponse = await api
+        .post('/api/login')
+        .send({ username: 'blogtester', password: 'password' })
+
+      // extract the token from the login response
+      token = loginResponse.body.token
+    })
+
     test('a valid blog can be added ', async () => {
+
       const newBlog = {
         title: 'Test Blog being added',
         author: 'Antoni Remeseiro',
@@ -50,6 +71,7 @@ describe('when there is initially some blogs saved', () => {
 
       await api
         .post('/api/blogs')
+        .set('Authorization', `Bearer ${token}`)
         .send(newBlog)
         .expect(201)
         .expect('Content-Type', /application\/json/)
@@ -69,6 +91,7 @@ describe('when there is initially some blogs saved', () => {
 
       await api
         .post('/api/blogs')
+        .set('Authorization', `Bearer ${token}`)
         .send(newBlog)
         .expect(201)
         .expect('Content-Type', /application\/json/)
@@ -87,6 +110,7 @@ describe('when there is initially some blogs saved', () => {
 
       await api
         .post('/api/blogs')
+        .set('Authorization', `Bearer ${token}`)
         .send(missingTitleBlog)
         .expect(400)
 
@@ -104,6 +128,7 @@ describe('when there is initially some blogs saved', () => {
 
       await api
         .post('/api/blogs')
+        .set('Authorization', `Bearer ${token}`)
         .send(missingUrlBlog)
         .expect(400)
 
@@ -114,12 +139,41 @@ describe('when there is initially some blogs saved', () => {
   });
 
   describe('deletion of a blog', () => {
+
+    // Variable to hold the token for authenticated requests
+    let token = null
+    let userId = null
+
+    beforeEach(async () => {
+      // login to get a valid token
+      const loginResponse = await api
+        .post('/api/login')
+        .send({ username: 'blogtester', password: 'password' })
+
+      // extract the token from the login response
+      token = loginResponse.body.token
+
+      // Ensure that the user "blogtester" exists in the database for note creation
+      const existingUser = await User.findOne({ username: 'blogtester' })
+      if (!existingUser) {
+        const passwordHash = await bcrypt.hash('password', 10)
+        await new User({ username: 'blogtester', passwordHash }).save()
+      }
+
+      // assign our existing user to the variable userId for later use
+      userId = existingUser._id
+      console.log('User ID for deletion tests:', userId)
+    })
+    
     test('a blog can be deleted', async () => {
-      const blogsAtStart = await helper.blogsInDb()
-      const blogToDelete = blogsAtStart[0]
+      // make sure we have a blog to delete, and that it belongs to the correct user
+      const blogToDelete = await helper.addBlogToDeleteToDb(userId)
+      // push the blog id to the initial blogs array
+      helper.initialBlogs.push(blogToDelete)
 
       await api
         .delete(`/api/blogs/${blogToDelete.id}`)
+        .set('Authorization', `Bearer ${token}`)
         .expect(204)
 
       const blogsAtEnd = await helper.blogsInDb()
