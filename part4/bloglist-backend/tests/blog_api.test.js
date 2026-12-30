@@ -136,6 +136,24 @@ describe('when there is initially some blogs saved', () => {
 
       assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
     })
+
+    test('Blog without Authorization token is not added', async () => {
+      const newBlog = {
+        title: 'Test Blog being added without auth token',
+        author: 'Antoni Remeseiro',
+        url: 'http://test.com',
+        likes: 5
+      }
+
+      await api
+        .post('/api/blogs')
+        .send(newBlog)
+        .expect(401)
+
+      const blogsAtEnd = await helper.blogsInDb()
+
+      assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
+    })
   });
 
   describe('deletion of a blog', () => {
@@ -145,14 +163,7 @@ describe('when there is initially some blogs saved', () => {
     let userId = null
 
     beforeEach(async () => {
-      // login to get a valid token
-      const loginResponse = await api
-        .post('/api/login')
-        .send({ username: 'blogtester', password: 'password' })
-
-      // extract the token from the login response
-      token = loginResponse.body.token
-
+      
       // Ensure that the user "blogtester" exists in the database for note creation
       const existingUser = await User.findOne({ username: 'blogtester' })
       if (!existingUser) {
@@ -162,14 +173,20 @@ describe('when there is initially some blogs saved', () => {
 
       // assign our existing user to the variable userId for later use
       userId = existingUser._id
-      console.log('User ID for deletion tests:', userId)
+
+      // login to get a valid token
+      const loginResponse = await api
+        .post('/api/login')
+        .send({ username: 'blogtester', password: 'password' })
+
+      // extract the token from the login response
+      token = loginResponse.body.token
+
     })
     
     test('a blog can be deleted', async () => {
       // make sure we have a blog to delete, and that it belongs to the correct user
       const blogToDelete = await helper.addBlogToDeleteToDb(userId)
-      // push the blog id to the initial blogs array
-      helper.initialBlogs.push(blogToDelete)
 
       await api
         .delete(`/api/blogs/${blogToDelete.id}`)
@@ -181,7 +198,8 @@ describe('when there is initially some blogs saved', () => {
       const ids = blogsAtEnd.map(n => n.id)
       assert(!ids.includes(blogToDelete.id))
 
-      assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length - 1)
+      // since we inserted a blog to delete, the length of blogs at end should be equal to the initial blogs length
+      assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
     })
   })
 
